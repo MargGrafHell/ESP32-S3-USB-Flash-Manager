@@ -1,118 +1,79 @@
-# ESP32-S3 USB Flash File Manager
+# ESP32-S3 USB Flash Manager v1.1.0
 
-**Release `v1.0.0` — tested on YD-ESP32-23 / ESP32-S3 N8R2** — a serial-console USB Mass Storage file manager and 1 Hz CSV logger for ESP32-S3.
+[Русский](README_RU.md) · [API and JSON](docs/api.md) · [Arduino IDE settings](docs/arduino_settings.md) · [Hardware](docs/hardware.md) · [LM75](examples/LM75_USB_Logger/README.md) · [Tests](tests/README.md)
 
-[Русский](README_RU.md) · [Commands](docs/commands.md) · [Hardware](docs/hardware.md) · [Hot-plug](docs/hotplug.md) · [Diagnostics](docs/mount_diagnostics.md) · [Troubleshooting](docs/troubleshooting.md) · [Validation and test procedure](docs/validation_report.md) · [Command interface and integration](docs/command_interface.md)
+**Stable release.** Hardware-validated on YD-ESP32-23 / ESP32-S3 N8R2. The release preserves the logic exercised during testing (only the version label and header filename changed). Retains the text console and adds structured command results, a direct C++ API, JSON Lines and output routing. Both sketches were compiled, uploaded and operated on the test board.
 
 ## Features
 
-- Automatic mounting of a directly connected FAT32 USB flash drive.
-- Create nested directories, list contents and remove empty directories.
-- Create, overwrite, append, read, inspect size, rename, move and delete files.
-- Command-controlled CSV logging at approximately 1 Hz with `start` and `stop`; existing data is appended to.
-- Filesystem unmount with `eject`, automatic mounting after physical reconnection and manual `mount` without resetting ESP32.
-- Mount diagnostics and protective lockout on inconsistent filesystem state.
+- Automatic mounting of one directly attached FAT32 drive, filesystem eject and automatic/manual remount without reboot after normal removal.
+- Nested directory creation, listing, creation, overwrite, text append, reading, file size, existence checks, rename/move and deletion.
+- Command-controlled logging at approximately 1 Hz: the main sketch records a synthetic counter in /measurements.csv; the LM75 example records temperature in /temperature.csv and recovers the sequence on restart.
+- Text commands from any application via executeCommand or direct typed functions without parsing text.
+- Output through Print (Serial, another UART, network client or custom adapter), separate event sink, JSON Lines for machine processing.
+- Structured mount and logger status and error codes.
 
 ## Hardware validation
 
-Actual board logs confirm the file operations, serial console, CSV logging and automatic/manual remount. A 295-byte CSV containing 23 samples was retained after a board reset and both types of remount. One boot included three mounts, two attach events and one detach event, with no mount losses, mismatches or faults. In a separate session the mount remained stable for about 24 minutes.
+The main sketch retained 91 synthetic samples (1201 bytes) and passed file operations, error handling, logging, BUSY protection, JSON mode and physical/manual remount. The LM75 sketch recovered pre-existing data, appended 33 real samples across three recording sessions, continued after removal and a complete board restart, and retained all 53 samples in one CSV (875 bytes). The final file was opened on a PC. No mount mismatches or protective faults were reported in these sessions.
 
-See the [complete validation report and reproducible test procedure](docs/validation_report.md) for actual logs and test scope. The release preserves the tested logic; only documentation has been revised. Independent PC readback after eject has not been reported.
+See the [hardware validation report](docs/validation_report.md), [recorded temperature data](examples/LM75_USB_Logger/results/temperature.csv) and [repeatable test plan](tests/README.md). Validation covers the tested configuration only.
 
-**Back up your USB drive.** `rm` deletes files and `write` truncates them. Use a spare FAT32 drive. Never disconnect during a write.
+## Installation
 
-## Hardware
+1. Use an ESP32-S3 with native USB and a separate COM USB-UART port. For YD-ESP32-23 see [board photos and schematics](https://github.com/rtek1000/YD-ESP32-23) and [hardware notes](docs/hardware.md). Verify your board revision and USB power circuit before modifying hardware.
+2. Arduino IDE, Arduino-ESP32 **3.2.0**, [EspUsbHost **2.7.0**](https://github.com/tanakamasayuki/EspUsbHost). [Recommended N8R2 settings](docs/arduino_settings.md).
+3. Extract the entire archive. Open **src/USB_File_Manager/USB_File_Manager.ino** or **examples/LM75_USB_Logger/LM75_USB_Logger.ino**. Keep USB_Flash_Manager.h beside the respective INO. Both are standalone sketches with identical shared headers.
+4. Upload via COM. Open Serial Monitor at 115200 baud with Newline. The starting mode is text.
+5. Attach a spare FAT32 USB drive via OTG to native USB and wait for USB_MOUNT_OK.
 
-[YD-ESP32-23 board photographs, layout and schematics](https://github.com/rtek1000/YD-ESP32-23).
+![Connection diagram](docs/images/connection_diagram.svg)
 
-![Direct connection diagram](docs/images/connection_diagram.svg)
+## Quick test
 
-
-- YD-ESP32-23 (YD-ESP32-S3) N8R2 board with separate `COM` and native `USB` connectors.
-- PC to `COM` for flashing / Serial Monitor.
-- USB flash drive directly to the native `USB` OTG port via a suitable adapter.
-- On the documented board circuit, the USB-OTG 0 Ω link bypasses D2 and supplies VBUS to the native USB port. See the [board-specific procedure and cautions](docs/hardware.md). Adequate, correctly wired USB host VBUS power is required. **Do not bridge an undocumented `USB-OTG` solder jumper based only on this project**: board revisions vary and power sources may backfeed. Verify the schematic and measure the circuit first.
-
-## Software
-
-- Arduino IDE
-- Espressif **arduino-esp32 3.2.0**
-- **EspUsbHost 2.7.0** by TANAKA Masayuki: https://github.com/tanakamasayuki/EspUsbHost
-
-The [upstream compatibility report](https://github.com/tanakamasayuki/EspUsbHost/blob/main/docs/COMPATIBILITY.2.7.0.md) reports a successful build of its own storage example on core 3.2.0. This is not a build test of this project. The documented MSC filesystem wrapper is `EspUsbHostMscFS`, compatible with Arduino `fs::FS`.
-
-### Arduino IDE settings (N8R2)
-
-| Setting | Value |
-|---|---|
-| Board | ESP32S3 Dev Module |
-| Port | COM port for the USB-UART bridge (e.g. COM10) |
-| USB CDC On Boot | Disabled |
-| CPU Frequency | 240MHz (WiFi) |
-| Core Debug Level | None (Info/Verbose for diagnostics) |
-| USB DFU On Boot | Disabled |
-| Erase All Flash Before Sketch Upload | Disabled |
-| Events Run On | Core 1 |
-| Flash Mode | QIO 80MHz (use supported mode for your board) |
-| Flash Size | 8MB (64Mb) |
-| JTAG Adapter | Disabled |
-| Arduino Runs On | Core 1 |
-| USB Firmware MSC On Boot | Disabled |
-| Partition Scheme | 8M with spiffs, if offered (3MB APP/1.5MB SPIFFS); otherwise compatible scheme fitting within 8MB |
-| PSRAM | QSPI PSRAM (R2; optional for this sketch) |
-| Upload Mode | UART0 / Hardware CDC |
-| Upload Speed | 921600 (460800/115200 if unstable) |
-| USB Mode | USB-OTG (TinyUSB), if available |
-| Zigbee Mode | Disabled |
-| Monitor | 115200 baud, Newline (recommended) or Both NL & CR |
-
-Use COM, not native USB, for uploading and Serial Monitor. Do not initialize a USB device-mode stack on the native port while running USB Host. The internal flash partition scheme does not affect USB-drive capacity. These are recommended settings, not a readback of the tested board configuration. See the [Arduino ESP32 Tools menu](https://docs.espressif.com/projects/arduino-esp32/en/latest/guides/tools_menu.html).
-
-## Quick start
-
-1. Back up and format a test USB flash drive as FAT32.
-2. Open `src/USB_File_Manager/USB_File_Manager.ino` in Arduino IDE.
-3. Select the ESP32-S3 board, install the listed core and library, and upload via `COM`.
-4. Open Serial Monitor at **115200 baud**, with **Newline** line ending.
-5. Insert the USB drive in the native USB OTG connector.
-6. Wait for `USB_MOUNT_OK`, then try (one command per line):
+Enter one command per line:
 
 ```text
 ping
 status
 diag
 ls /
-mkdir /TEST
-write /TEST/hello.txt Hello ESP32
-cat /TEST/hello.txt
-append /TEST/hello.txt Another line
+mkdir /TEST_NEW
+mkdir /TEST_NEW/DATA
+write /TEST_NEW/DATA/test.txt Hello ESP32
+append /TEST_NEW/DATA/test.txt Second line
+cat /TEST_NEW/DATA/test.txt
+size /TEST_NEW/DATA/test.txt
+exists /TEST_NEW/DATA/test.txt
+mv /TEST_NEW/DATA/test.txt /TEST_NEW/DATA/new.txt
+rm /TEST_NEW/DATA/new.txt
+rmdir /TEST_NEW/DATA
 start
-stop
-cat /measurements.csv
-eject
 ```
 
-The expected ping response is `PONG`. A received non-empty command is echoed with `> `. Select a line ending: CR, LF or CRLF are accepted. Without a terminator, the pending command is discarded after 3 s of inactivity, without execution. If ping does not reply, see [serial troubleshooting](docs/troubleshooting.md).
+Wait 10 seconds, then stop, cat /measurements.csv, eject. Wait for USB_EJECTED, reconnect the drive, check status. Alternatively issue mount after eject without physical removal: the request is pending until USB_MOUNT_OK.
 
-Wait several seconds between `start` and `stop`. The console commands are entered individually. `eject` requests filesystem unmounting. Wait for `USB_EJECTED` before unplugging. After the host detects removal, automatic mounting is re-enabled for the next drive. Alternatively send `mount` to re-enable mounting without unplugging. A mount fault still requires investigation/reset. See [hot-plug test](docs/hotplug.md).
+For JSON:
 
-## Limitations
+```text
+mode json
+ping
+status
+ls /
+cat /measurements.csv
+mode text
+```
 
-- Commands are limited to 255 bytes; paths containing spaces are not supported. Overlong commands are rejected.
-- `cat` streams raw bytes and is intended for text, not binary files.
-- `write` overwrites; no interactive confirmation.
-- Logging targets 1 Hz with a synthetic counter, not a sensor; slow file operations or long console commands may delay samples. The counter resets on reboot.
-- The sketch does not include a real-time clock; timestamps are milliseconds since boot.
-- File system handling depends on the installed library and FAT32 support.
-- Validation covers one board, adapter and FAT32 drive. NTFS, exFAT, multiple drives, unexpected removal during writing and other board revisions are outside the verified compatibility scope.
-- TXT, CSV, LOG, JSON and other text extensions can store text; the sketch does not parse these formats. Binary files can be listed, renamed, deleted or streamed as raw bytes, but the console is not a binary transfer protocol.
+Each JSON-mode record is one JSON object. Data and final command results are separate. ROM boot messages and other libraries' diagnostic output are not controlled by this manager. Reboot returns the console to text mode.
 
-## Examples
+## Safety and limitations
 
-- [LM75 USB Temperature Logger](examples/LM75_USB_Logger/README.md) —
-  Real temperature measurements, CSV logging and recording
-  continuation after a power cycle.
+- Back up data. write overwrites and rm deletes without confirmation. Both sketches reject external filesystem mutations while logging; use stop first.
+- Do not unplug the drive or cut power during writes. Flush/close do not guarantee durability after sudden power loss. Stop, eject and check the response before removal.
+- Call APIs on the same Arduino task. Operations are synchronous and can block a UI; large reads can delay samples. USB callbacks only update atomic counters.
+- Text commands are up to 255 bytes; absolute paths up to 255 bytes without whitespace, backslashes or '..'. JSON cat sends hex chunks; this is not a full file-transfer protocol.
+- Synthetic sequence resets on reboot; LM75 sequence is restored from CSV. Timestamps are milliseconds since boot, not calendar time. LM75 scans the existing CSV at start.
+- JSON assumes valid UTF-8 text. Print does not guarantee delivery or remote acknowledgement.
+- One directly connected FAT32 drive is the target configuration. Other filesystems, hubs and unexpected removal during writing are outside validation scope.
 
-## License
-
-Original project code and documentation: MIT, see [LICENSE](LICENSE). [Russian translation](LICENSE_RU.md) is provided for reference. `EspUsbHost` is an external dependency and is not vendored here.
+[MIT](LICENSE); [Russian reference translation](LICENSE_RU.md). EspUsbHost is an external dependency.

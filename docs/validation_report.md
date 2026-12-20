@@ -1,154 +1,62 @@
-# Hardware validation report — v1.0.0
+# Hardware validation — v1.1.0
 
-[Русский](validation_report_RU.md) · [README](../README.md)
+[Русский](validation_report_RU.md) · [README](../README.md) · [Repeatable tests](../tests/README.md)
 
-Results are based on serial logs supplied by the hardware tester. The release preserves the tested firmware logic. This report separates reported physical-board observations from the desktop state-machine test and recommended additional checks; it is not an independent hardware certification.
+## Scope and provenance
 
-## Configuration
+The maintainer supplied hardware logs and a PC screenshot during development. Both Arduino sketches were compiled, flashed and run on the target YD-ESP32-23 / ESP32-S3 N8R2 board. The project targets Arduino-ESP32 3.2.0, EspUsbHost 2.7.0, one directly connected FAT32 USB flash drive via USB-C OTG and, for the sensor example, an LM75-compatible I²C module at 0x48. These are the declared configuration settings; independent readback of compiler flags and dependency versions was not supplied.
 
-- YD-ESP32-23 / YD-ESP32-S3 N8R2 (reported: 8 MB flash, 2 MB PSRAM).
-- PC to COM; a single directly attached USB Mass Storage drive through a USB-C OTG adapter; specific board USB-OTG link closed to supply VBUS.
-- Arduino IDE, Arduino-ESP32 3.2.0 and EspUsbHost 2.7.0 (reported versions); Serial Monitor 115200 baud, Newline.
-- FAT32 volume; exact flash-drive model, capacity and board revision were not independently verified.
+Tests ran on the release candidate with the same logic. The release changes only the header filename (and references), version comment and startup banner, plus documentation and test evidence. The retitled sketches were not independently reflashed in this environment. Host regression tests of the released source were rerun successfully.
 
-## Results
+## File manager hardware results
 
-| Test | Reported observation |
+| Check | Result |
 |---|---|
-| USB enumeration | Address 1, Full-Speed, class 08/subclass 06/protocol 50 (MSC) |
-| Host startup and FAT mount | Host started; mounted=1, host=1, local=1, fs=1 |
-| Command reception | Newline resolved missing replies; ping returned PONG; status and diag responded |
-| Directory operations | Root listing; nested mkdir, ls and empty-folder rmdir succeeded |
-| File operations | Write, append, cat, size (26 bytes), rename and delete succeeded |
-| CSV logging | 13 then 10 samples; 23 samples plus header, 295 bytes |
-| Stability | One mount, no losses, mismatches or faults over about 24 minutes |
-| Eject | mounted=0, recording=0, ejected=1; fs=0; ls and cat rejected |
-| Reset and reconnect | All 23 CSV samples retained |
-| Physical reconnect without reset | mounts=2, attach_events=2, detach_events=1; CSV retained |
-| Manual remount while still attached | mounts=3, attach/detach unchanged; CSV retained |
-| Logger after remount | recording=0; logging requires a new start command |
+| Text console, help, ping, status, diag | Responsive; PONG; state consistent |
+| Switch JSON and back | Successful; mounted state retained |
+| Nested directories, create/append, list, rename, delete, remove directories | Successful |
+| exists/size/cat | 1, 26 bytes, exact hex for two CRLF-terminated lines |
+| Invalid command, missing file, invalid path | INVALID_COMMAND, NOT_FOUND, INVALID_PATH |
+| Logging | 14 samples, then separate 10-sample test; complete saved rows |
+| BUSY guard | External write rejected; logging continued; exists=0 after stop |
+| Eject | Success; subsequent filesystem commands rejected with NOT_MOUNTED |
+| Manual remount | pending result followed by USB_MOUNT_OK, no reboot |
+| Physical remount | USB_REMOVED then USB_MOUNT_OK, no reboot |
+| Data retention | 91 synthetic samples and one header, 1201 bytes in final cat |
 
-## Actual serial-log excerpts
+The first 14-sample JSON run had 13 intervals of exactly 1000 ms, as recorded in sample uptime. The subsequent 10-sample run averaged 1000.67 ms across 9 intervals. The first 23 rows of the final synthetic CSV originated in earlier tests; the rest were appended across sessions. Counter and uptime resets in this synthetic sketch are intentional after reboot.
 
-### File and folder operations
+One JSON session ended after manual remount with mounts=2, attempts=24, losses=0, mismatches=0, fault=0. In another boot, the final physical-remount diagnostic had mounts=4, attempts=17, attach_events=4, detach_events=3, losses=2, mismatches=0, fault=0. The two observed mount losses occurred before the final orderly eject/reconnect; the precise cause was not independently established. The final physical reconnect did not increment losses.
 
-```text
-> ping
-PONG
-> status
-mounted=1 recording=0 ejected=0 samples=0
-> mkdir /TEST3
-OK
-> mkdir /TEST3/DATA
-OK
-> write /TEST3/DATA/test.txt Hello ESP32
-OK
-> append /TEST3/DATA/test.txt Second line
-OK
-> cat /TEST3/DATA/test.txt
---- BEGIN ---
-Hello ESP32
-Second line
+- [Synthetic CSV transcribed from final cat output](../tests/results/measurements.csv)
+- [Selected actual serial log lines](../tests/results/serial_log.txt)
 
---- END ---
-> size /TEST3/DATA/test.txt
-26 bytes
-> ls /TEST3/DATA
-FILE  26  test.txt
-> mv /TEST3/DATA/test.txt /TEST3/DATA/new.txt
-OK
-> rm /TEST3/DATA/new.txt
-OK
-> rmdir /TEST3/DATA
-OK
-```
+## LM75 hardware results
 
-### Stability and eject
+Initial CSV: 20 existing measurements (previous project tests), retained without overwrite. scan identified address 72 decimal (0x48); temp returned 28.500 °C.
 
-```text
-DIAG t=21837 host=1 local=1 fs=1 attempts=2 mounts=1 losses=0 mismatches=0 fault=0 ejected=0
-DIAG t=1446312 host=1 local=1 fs=1 attempts=2 mounts=1 losses=0 mismatches=0 fault=0 ejected=0
-> status
-mounted=0 recording=0 ejected=1 samples=10
-> diag
-DIAG t=1560988 host=1 local=0 fs=0 attempts=2 mounts=1 losses=0 mismatches=0 fault=0 ejected=1
-> ls /
-ERR: drive not mounted
-> cat /measurements.csv
-ERR: drive not mounted
-```
+| Recording session | Recovered sample | First new sample | Last sample | New rows | Mean interval |
+|---|---:|---:|---:|---:|---:|
+| Initial run | 20 | 21 | 37 | 17 | 1001.00 ms |
+| After physical reconnect without resetting ESP32 | 37 | 38 | 43 | 6 | 1001.60 ms |
+| After power-cycle / restart | 43 | 44 | 53 | 10 | 1001.33 ms |
 
-### Automatic and manual remount in a single boot
+Means calculated from CSV uptime timestamps within each session, excluding breaks. Combined 30 intervals: 1001.20 ms. All 33 new measurements returned 28.500 °C. These measurements confirm reading and recording, not calibrated sensor accuracy.
 
-```text
-USB_MOUNT_OK t=18073 mounts=1 attempts=3 begin=1
-DIAG t=63393 host=1 local=1 fs=1 attempts=3 mounts=1 losses=0 mismatches=0 fault=0 ejected=0 attach_events=1 detach_events=0
-> stop
-Logger stopped
-> eject
-USB_EJECTED: remove USB drive; reconnect to mount again, or type mount
-USB_REMOVED t=78015; waiting for USB drive
-USB_MOUNT_OK t=80536 mounts=2 attempts=4 begin=1
-> diag
-DIAG t=96626 host=1 local=1 fs=1 attempts=4 mounts=2 losses=0 mismatches=0 fault=0 ejected=0 attach_events=2 detach_events=1
-> eject
-USB_EJECTED: remove USB drive; reconnect to mount again, or type mount
-> mount
-USB mount requested
-USB_MOUNT_OK t=167650 mounts=3 attempts=5 begin=1
-> status
-mounted=1 recording=0 ejected=0 samples=0
-> diag
-DIAG t=179326 host=1 local=1 fs=1 attempts=5 mounts=3 losses=0 mismatches=0 fault=0 ejected=0 attach_events=2 detach_events=1
-```
+After the final restart, status initially showed samples=0 and mounts=1, time_ms=25765. start returned value=43. SAMPLE_SAVED recorded #44 at uptime_ms=30553, lower than the preceding #43 uptime_ms=93103. This confirms recovery of sequence from disk rather than relying on volatile state. The new session ended with 53 samples, no losses, mismatches or protective mount faults, and successful eject.
 
-The removal event and next mount were 2521 ms apart, including the operator’s reinsertion and USB enumeration; this is not a guaranteed reconnect latency.
+Final CSV contains **53 consecutive samples, one header, 875 bytes**; the serial readback covers all rows. A PC screenshot of the opened CSV confirms that the file could be read after eject and visibly includes the final sample #53 (the first rows are above the visible scroll position).
 
-### CSV content read back after manual remount
+- [Temperature CSV reconstructed from full serial readback](../examples/LM75_USB_Logger/results/temperature.csv)
+- [Serial log excerpts](../examples/LM75_USB_Logger/results/serial_log.txt)
+- [Plot of recorded temperatures](../examples/LM75_USB_Logger/results/temperature_plot.svg)
 
-```csv
-sample,time_ms,value
-1,228309,1
-2,229307,2
-3,230311,3
-4,231315,4
-5,232319,5
-6,233323,6
-7,234327,7
-8,235331,8
-9,236335,9
-10,237339,10
-11,238343,11
-12,239347,12
-13,240351,13
-1,1418368,1
-2,1419372,2
-3,1420376,3
-4,1421380,4
-5,1422384,5
-6,1423388,6
-7,1424392,7
-8,1425396,8
-9,1426400,9
-10,1427404,10
-```
+Both CSV files are reconstructed from the supplied console rows, not original file attachments; they use the observed CRLF header and LF data lines and their reconstructed byte lengths match the reported size commands.
 
-The first 13 samples had a mean interval of 1003.5 ms (12.042 s between first and last); the next ten averaged 1004 ms. Counter and uptime restart on a board reset, but the file is appended to. Real-time accuracy is not guaranteed. All 23 samples were readable through ESP32 after reconnecting.
+## Host regression tests
 
-## Desktop state-machine test
+Run `python3 tests/run_host_tests.py` from the repository root. Actual shared project header is compiled with mock Arduino/FS/USB/Wire APIs. Tests passed for both variants; 28 and 34 emitted JSON records respectively were successfully parsed, and exact text/binary payload and state-machine assertions passed. Injected read/write errors, malformed input, mount mismatch, sensor error, and invalid CSV recovery were exercised on mocks. Direct C++ API and redirected Print output are desktop-tested; no independent touchscreen, external UART, Wi-Fi or BLE integration was hardware-tested.
 
-[check_mount_state.py](../tests/check_mount_state.py) checks stable mount state, eject hold, disconnect/reconnect, manual remount, unexpected loss, unmount failure and mismatch lockout. See [test instructions](../tests/README.md). It uses stubs and is not an Arduino firmware build or hardware test.
+## Limitations
 
-## Reproducible validation on your board
-
-1. Back up a spare FAT32 drive. Verify [wiring and power](hardware.md), and install the dependencies and Arduino IDE settings listed in the README.
-2. Upload via COM. Try `ping` without a drive and with CR, LF and CRLF. An unfinished command should be discarded after 3 s; commands longer than 255 bytes should be rejected. Use non-destructive commands for these checks.
-3. Insert the drive after boot; wait for `USB_MOUNT_OK`. Run diag twice, 10 seconds apart. Verify stable state and counters.
-4. Follow the [file operation example](commands.md) to check directory and file functions.
-5. Enter start, wait for at least 10 rows, enter stop, then check CSV with cat and size. Another start should append data.
-6. Follow the [hot-plug procedure](hotplug.md): verify access lockout after eject, then repeat three reconnect cycles without board reset. Also test manual mount without removal. Verify data retention and recording=0.
-7. Stop/eject, wait for confirmation, then read the files on a PC. Compare against the data read through ESP32.
-
-## Validation scope
-
-Independent PC readback after eject has not been reported. Physical-board tests of CR/CRLF, timeout and excessive command length, repeated cycles with other drives, prolonged logging, clock accuracy and power-loss behavior are not confirmed. The release sketch itself has not been rebuilt for the board during archive preparation. Results apply to the stated hardware setup, not every USB device. Never unplug during a write.
+This report validates the demonstrated hardware configuration and normal mount/unmount procedures, not every flash drive, board revision, filesystem, sensor type or power supply. Sudden power loss during writing is outside the tested scope. The two earlier observed mount losses do not establish spontaneous electrical instability or its cause. Approximate 1 Hz timing is not a real-time guarantee. The final synthetic CSV was verified via ESP32; separate PC readback is confirmed for LM75 only. The sketch cannot guarantee storage durability after a write when power is interrupted.

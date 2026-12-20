@@ -21,3 +21,5 @@ After eject, the automatic mount loop is held until a host-level disconnect call
 The USB callbacks only increment atomic counters; no storage I/O runs in callbacks. Mount/unmount takes place in the loop. The event monitor does not alter USB power, does not power-cycle the drive and does not reset ESP32. `attach_events` and `detach_events` in diag count events during the current boot.
 
 Confirmed on the target board: physical reconnect and manual remount in the same boot. See the [validation report](validation_report.md).
+
+See the [JSON format and error codes](api.md).

@@ -4,7 +4,7 @@
 
 ## Status and events
 
-`status` shows actual mount availability (mounted), logging state (recording), eject hold (ejected) and samples successfully written since boot (samples).
+`status` shows actual mount availability (mounted), logging state (recording), eject hold (ejected) and the synthetic counter since boot (samples), or the last sequence number recovered from CSV in the LM75 example.
 
 | Event | Meaning |
 |---|---|
@@ -40,3 +40,5 @@ Send `diag`, wait 10 seconds, and send it again. A stable mounted drive should h
 If repeated event text has identical timestamps and counts while diag counters remain unchanged, investigate serial-terminal duplication; this alone does not demonstrate repeated physical connections. Increasing loss or mount counters indicate changing observed filesystem state. Check VBUS, adapter and host logs. Host callbacks can reflect electrical loss or USB re-enumeration as well as a physical connection.
 
 See [hardware](hardware.md), [troubleshooting](troubleshooting.md) and [validation](validation_report.md).
+
+In JSON mode status and diag produce a data record followed by a result. USB_EJECTED is a command result; SAMPLE_SAVED and mount notifications are event records. [JSON format](api.md).

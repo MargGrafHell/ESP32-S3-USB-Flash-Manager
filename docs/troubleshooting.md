@@ -24,3 +24,5 @@ USB enumeration confirms detection, not FAT availability. A directly attached te
 Always back up data. Stop logging, eject and wait for confirmation before removing the drive. Never blindly bridge power pads or connect a second power source; consult the [hardware guide](hardware.md).
 
 Upstream library: [EspUsbHost](https://github.com/tanakamasayuki/EspUsbHost).
+
+See the [JSON format and error codes](api.md).

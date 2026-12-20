@@ -28,7 +28,7 @@ Serial Monitor: **115200 baud**, **Newline** (CR, LF and CRLF accepted). Incompl
 
 With no path, `ls` lists the root. File operations require a mounted drive. Enter one command at a time; the text argument of `write` and `append` may contain spaces. The parent directory must exist. `size` returns bytes; `cat` streams raw bytes between BEGIN and END markers.
 
-**Caution:** `write` overwrites and `rm` deletes without confirmation; `rmdir` is for empty directories. Stop the logger before modifying its file.
+**Caution:** `write` overwrites and `rm` deletes without confirmation; `rmdir` is for empty directories. Stop the logger before modifying any file or directory.
 
 ## File operation example
 
@@ -63,3 +63,7 @@ sample,time_ms,value
 Example format only; actual timestamps depend on when logging starts. `sample` is the sample number, `time_ms` is ESP32 uptime in milliseconds, and `value` is a synthetic counter. To log real measurements, adapt value generation in `sampleTask()` to sensor or external MCU data. Communication with a separate MCU is not implemented. Each row opens, writes, flushes and closes the file; the approximately one-second interval is not a real-time guarantee. Logging does not restart automatically on reconnect.
 
 Before removal: `stop`, `eject`, wait for `USB_EJECTED`. See [hot-plug](hotplug.md).
+
+## JSON and direct API
+
+Additional commands: `exists /file` (1/0), `mode json`, `mode text`; the LM75 example also supports `scan` and `temp`. While logging, all external mutations are rejected with BUSY. JSON cat streams hex chunks with offsets, and mount may return pending; wait for USB_MOUNT_OK. [Full API and JSON reference](api.md).
