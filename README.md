@@ -107,6 +107,12 @@ Wait several seconds between `start` and `stop`. The console commands are entere
 - Validation covers one board, adapter and FAT32 drive. NTFS, exFAT, multiple drives, unexpected removal during writing and other board revisions are outside the verified compatibility scope.
 - TXT, CSV, LOG, JSON and other text extensions can store text; the sketch does not parse these formats. Binary files can be listed, renamed, deleted or streamed as raw bytes, but the console is not a binary transfer protocol.
 
+## Examples
+
+- [LM75 USB Temperature Logger](examples/LM75_USB_Logger/README.md) —
+  Real temperature measurements, CSV logging and recording
+  continuation after a power cycle.
+
 ## License
 
 Original project code and documentation: MIT, see [LICENSE](LICENSE). [Russian translation](LICENSE_RU.md) is provided for reference. `EspUsbHost` is an external dependency and is not vendored here.
