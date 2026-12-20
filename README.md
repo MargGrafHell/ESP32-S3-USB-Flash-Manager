@@ -13,6 +13,10 @@
 - Output through Print (Serial, another UART, network client or custom adapter), separate event sink, JSON Lines for machine processing.
 - Structured mount and logger status and error codes.
 
+## Architecture
+
+![Architecture](docs/images/architecture_diagram.svg)
+
 ## Hardware validation
 
 The main sketch retained 91 synthetic samples (1201 bytes) and passed file operations, error handling, logging, BUSY protection, JSON mode and physical/manual remount. The LM75 sketch recovered pre-existing data, appended 33 real samples across three recording sessions, continued after removal and a complete board restart, and retained all 53 samples in one CSV (875 bytes). The final file was opened on a PC. No mount mismatches or protective faults were reported in these sessions.
