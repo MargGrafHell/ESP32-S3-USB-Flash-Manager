@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img" aria-labelledby="title desc">
+<title id="title">Direct USB flash connection</title><desc id="desc">PC connects to COM on the ESP32-S3. Native USB connects to a USB-C OTG adapter and FAT32 flash drive.</desc>
+<rect width="1000" height="360" rx="20" fill="#f3f6fa"/>
+<g font-family="Arial, sans-serif" fill="#182634">
+<text x="40" y="46" font-size="25" font-weight="bold">Direct USB flash connection</text>
+<text x="40" y="72" font-size="15" fill="#526478">One power source • Native USB in host mode</text>
+<rect x="40" y="133" width="170" height="133" rx="12" fill="#fff" stroke="#71859d" stroke-width="2"/>
+<rect x="61" y="150" width="128" height="73" rx="5" fill="#e1e9f1" stroke="#71859d"/><path d="M125 223 v13 m-23 0 h46" stroke="#71859d" stroke-width="3"/>
+<text x="125" y="252" font-size="18" font-weight="bold" text-anchor="middle">PC</text>
+<rect x="299" y="112" width="349" height="175" rx="14" fill="#dbece3" stroke="#426b54" stroke-width="2"/>
+<text x="473.5" y="150" font-size="21" font-weight="bold" text-anchor="middle">YD-ESP32-23</text>
+<text x="473.5" y="175" font-size="16" text-anchor="middle">ESP32-S3 N8R2</text>
+<rect x="300" y="189" width="86" height="42" rx="6" fill="#fff" stroke="#426b54"/>
+<rect x="560" y="189" width="88" height="42" rx="6" fill="#fff" stroke="#426b54"/>
+<text x="343" y="216" font-size="18" font-weight="bold" text-anchor="middle">COM</text>
+<text x="604" y="216" font-size="18" font-weight="bold" text-anchor="middle">USB</text>
+<rect x="415" y="192" width="120" height="34" rx="6" fill="#fef9dd" stroke="#ae8d27"/>
+<text x="475" y="205" font-size="12" font-weight="bold" text-anchor="middle">USB-OTG link</text><text x="475" y="219" font-size="11" text-anchor="middle">confirmed 0 Ω</text>
+<path d="M210 210 H298" stroke="#1b5b8c" stroke-width="5"/><path d="M288 204 L298 210 L288 216" fill="none" stroke="#1b5b8c" stroke-width="3"/>
+<text x="254" y="197" font-size="12" text-anchor="middle">USB cable</text>
+<path d="M648 210 H702" stroke="#1b5b8c" stroke-width="5"/>
+<rect x="702" y="184" width="108" height="52" rx="6" fill="#fff" stroke="#71859d" stroke-width="2"/>
+<text x="756" y="205" font-size="13" text-anchor="middle">USB-C OTG</text><text x="756" y="222" font-size="13" text-anchor="middle">adapter</text>
+<path d="M810 210 H837" stroke="#1b5b8c" stroke-width="5"/>
+<rect x="837" y="162" width="125" height="96" rx="10" fill="#fff" stroke="#71859d" stroke-width="2"/>
+<text x="899.5" y="200" font-size="17" font-weight="bold" text-anchor="middle">USB flash</text><text x="899.5" y="222" font-size="16" text-anchor="middle">FAT32</text>
+<text x="40" y="326" font-size="15" fill="#526478">Verify the board revision and USB VBUS circuit before closing the link.</text>
+</g></svg>
