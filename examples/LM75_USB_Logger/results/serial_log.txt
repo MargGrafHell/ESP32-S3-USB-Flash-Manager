@@ -1,0 +1,84 @@
+> scan
+I2C device at 0x48 (configured)
+> temp
+Temperature: 29.000 C
+USB_MOUNT_OK t=51022 mounts=1 attempts=8 begin=1
+> ping
+PONG
+> status
+mounted=1 recording=0 ejected=0 samples=0
+> start
+CSV created: /temperature.csv
+CSV ready: last_sample=0; next=1
+Logger started
+Saved sample 1: 28.000 C
+Saved sample 2: 28.000 C
+Saved sample 3: 28.500 C
+Saved sample 4: 28.500 C
+Saved sample 5: 28.000 C
+Saved sample 6: 28.000 C
+Saved sample 7: 28.000 C
+Saved sample 8: 28.500 C
+Saved sample 9: 28.000 C
+Saved sample 10: 28.500 C
+Saved sample 11: 28.000 C
+> stop
+Logger stopped
+> cat /temperature.csv
+--- BEGIN ---
+sample,uptime_ms,temperature_c
+1,93290,28.000
+2,94290,28.000
+3,95290,28.500
+4,96290,28.500
+5,97290,28.000
+6,98290,28.000
+7,99290,28.000
+8,100292,28.500
+9,101292,28.000
+10,102292,28.500
+11,103292,28.000
+
+--- END ---
+> eject
+USB_EJECTED: remove USB drive; reconnect to mount again, or type mount
+bHUSB_MOUNT_OK t=2519 mounts=1 attempts=1 begin=1
+> start
+CSV ready: last_sample=11; next=12
+Logger started
+Saved sample 12: 28.000 C
+Saved sample 13: 28.000 C
+Saved sample 14: 28.000 C
+Saved sample 15: 28.000 C
+Saved sample 16: 28.500 C
+Saved sample 17: 28.000 C
+Saved sample 18: 28.000 C
+Saved sample 19: 28.000 C
+Saved sample 20: 28.000 C
+> stop
+Logger stopped
+> cat /temperature.csv
+--- BEGIN ---
+sample,uptime_ms,temperature_c
+1,93290,28.000
+2,94290,28.000
+3,95290,28.500
+4,96290,28.500
+5,97290,28.000
+6,98290,28.000
+7,99290,28.000
+8,100292,28.500
+9,101292,28.000
+10,102292,28.500
+11,103292,28.000
+12,14456,28.000
+13,15459,28.000
+14,16459,28.000
+15,17459,28.000
+16,18459,28.500
+17,19459,28.000
+18,20459,28.000
+19,21459,28.000
+20,22462,28.000
+
+--- END ---
