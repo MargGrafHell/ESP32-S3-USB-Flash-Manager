@@ -1,0 +1,34 @@
+Selected verbatim lines from the hardware test of the release candidate.
+Three sessions are shown; omitted lines include intermediate samples,
+commands and diagnostics. Complete CSV rows transcribed in temperature.csv.
+
+USB_MOUNT_OK t=2522 mounts=1 attempts=1 begin=1
+{"type":"data","command":"scan","address":72,"configured":true}
+{"type":"data","command":"temp","temperature_c":28.500}
+{"type":"result","command":"start","status":"success","code":"NONE","message":"Logger started","value":20}
+{"type":"event","name":"SAMPLE_SAVED","time_ms":29310,"message":"Saved sample 21: 28.500 C","samples":21,"mounts":1,"mount_attempts":1,"sample":21,"uptime_ms":29301,"temperature_c":28.500}
+{"type":"event","name":"SAMPLE_SAVED","time_ms":45322,"message":"Saved sample 37: 28.500 C","samples":37,"mounts":1,"mount_attempts":1,"sample":37,"uptime_ms":45317,"temperature_c":28.500}
+{"type":"result","command":"stop","status":"success","code":"NONE","message":"Logger stopped"}
+> eject
+USB_EJECTED: remove USB drive; reconnect to mount again, or type mount
+USB_REMOVED t=69655; waiting for USB drive
+USB_MOUNT_OK t=72782 mounts=2 attempts=2 begin=1
+{"type":"result","command":"start","status":"success","code":"NONE","message":"Logger started","value":37}
+{"type":"event","name":"SAMPLE_SAVED","time_ms":88103,"message":"Saved sample 38: 28.500 C","samples":38,"mounts":2,"mount_attempts":2,"sample":38,"uptime_ms":88095,"temperature_c":28.500}
+{"type":"event","name":"SAMPLE_SAVED","time_ms":93108,"message":"Saved sample 43: 28.500 C","samples":43,"mounts":2,"mount_attempts":2,"sample":43,"uptime_ms":93103,"temperature_c":28.500}
+{"type":"result","command":"stop","status":"success","code":"NONE","message":"Logger stopped"}
+> eject
+USB_EJECTED: remove USB drive; reconnect to mount again, or type mount
+
+[Board restarted before next session; counters and uptime reset.]
+
+{"type":"data","command":"status","mounted":1,"recording":0,"ejected":0,"samples":0,"host":1,"local":1,"fs":1,"attempts":1,"mounts":1,"losses":0,"mismatches":0,"fault":0,"attach_events":1,"detach_events":0,"time_ms":25765}
+{"type":"result","command":"start","status":"success","code":"NONE","message":"Logger started","value":43}
+{"type":"event","name":"SAMPLE_SAVED","time_ms":30561,"message":"Saved sample 44: 28.500 C","samples":44,"mounts":1,"mount_attempts":1,"sample":44,"uptime_ms":30553,"temperature_c":28.500}
+{"type":"event","name":"SAMPLE_SAVED","time_ms":39570,"message":"Saved sample 53: 28.500 C","samples":53,"mounts":1,"mount_attempts":1,"sample":53,"uptime_ms":39565,"temperature_c":28.500}
+{"type":"result","command":"stop","status":"success","code":"NONE","message":"Logger stopped"}
+> size /temperature.csv
+875 bytes
+> eject
+USB_EJECTED: remove USB drive; reconnect to mount again, or type mount
+USB_REMOVED t=72093; waiting for USB drive

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" role="img" aria-labelledby="title desc">
+<title id="title">Упрощённая цепь питания USB-OTG</title><desc id="desc">Диод проводит от VBUS к 5 В платы. Параллельная перемычка шунтирует диод. CC1 и CC2 подтянуты к GND через 5,1 кОм.</desc>
+<rect width="900" height="380" rx="18" fill="#f3f6fa"/>
+<g font-family="Arial,sans-serif" fill="#182634">
+<text x="35" y="42" font-size="24" font-weight="bold">Цепь питания USB-OTG</text><text x="35" y="67" font-size="15" fill="#526478">Упрощённая схема — проверьте ревизию своей платы</text>
+<rect x="35" y="146" width="158" height="167" rx="9" stroke="#71859d" fill="#fff" stroke-width="2"/>
+<text x="114" y="172" text-anchor="middle" font-weight="bold" font-size="18">USB-C (OTG)</text>
+<text x="171" y="201" text-anchor="end" font-size="15">VBUS</text><text x="171" y="252" text-anchor="end" font-size="15">CC1</text><text x="171" y="292" text-anchor="end" font-size="15">CC2</text>
+<g stroke="#213e55" stroke-width="3" fill="none">
+<path d="M193 196 H413 M462 196 H769"/>
+<path d="M416 181 L453 196 L416 211 Z"/><path d="M456 178 V214 M456 196 H462"/>
+<path d="M308 196 V108 H412 M488 108 H625 V196"/>
+<rect x="412" y="95" width="76" height="26" rx="2" fill="#fff"/>
+<path d="M193 247 H350 M426 247 H482 M193 287 H350 M426 287 H482"/>
+<rect x="350" y="236" width="76" height="22" fill="#fff"/><rect x="350" y="276" width="76" height="22" fill="#fff"/>
+<path d="M482 247 V307 M482 287 V307 M468 307 H496 M473 313 H491 M478 319 H486"/>
+</g>
+<circle cx="308" cy="196" r="5" fill="#213e55"/><circle cx="625" cy="196" r="5" fill="#213e55"/>
+<text x="450" y="113" font-size="15" text-anchor="middle">0 Ом</text><text x="450" y="89" font-size="15" text-anchor="middle" font-weight="bold">USB-OTG (0603)</text>
+<text x="437" y="231" font-size="14" text-anchor="middle">D2 (D26)</text>
+<rect x="769" y="176" width="100" height="40" rx="7" stroke="#71859d" fill="#fff"/><text x="819" y="202" text-anchor="middle" font-size="16" font-weight="bold">5 В платы</text>
+<text x="388" y="252" font-size="13" text-anchor="middle">5,1 кОм</text><text x="388" y="292" font-size="13" text-anchor="middle">5,1 кОм</text>
+<text x="510" y="250" font-size="13">R9 / Rd</text><text x="510" y="290" font-size="13">R10 / Rd</text>
+<text x="35" y="351" font-size="15" fill="#526478">Разомкнута: D2 блокирует ток от платы к VBUS. Замкнута: ток в обе стороны.</text>
+</g></svg>

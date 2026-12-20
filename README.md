@@ -1,118 +1,83 @@
-# ESP32-S3 USB Flash File Manager
+# LM75 USB temperature logger
 
-**Release `v1.0.0` — tested on YD-ESP32-23 / ESP32-S3 N8R2** — a serial-console USB Mass Storage file manager and 1 Hz CSV logger for ESP32-S3.
+[Русский](README_RU.md) · [Project README](../../README.md)
 
-[Русский](README_RU.md) · [Commands](docs/commands.md) · [Hardware](docs/hardware.md) · [Hot-plug](docs/hotplug.md) · [Diagnostics](docs/mount_diagnostics.md) · [Troubleshooting](docs/troubleshooting.md) · [Validation and test procedure](docs/validation_report.md) · [Command interface and integration](docs/command_interface.md)
+Standalone Arduino v1.1.0 example with direct API and JSON. Validated on the test ESP32-S3 board. Logs LM75 readings into the same CSV and resumes sample numbering after restart.
 
-## Features
+## Target hardware and software
 
-- Automatic mounting of a directly connected FAT32 USB flash drive.
-- Create nested directories, list contents and remove empty directories.
-- Create, overwrite, append, read, inspect size, rename, move and delete files.
-- Command-controlled CSV logging at approximately 1 Hz with `start` and `stop`; existing data is appended to.
-- Filesystem unmount with `eject`, automatic mounting after physical reconnection and manual `mount` without resetting ESP32.
-- Mount diagnostics and protective lockout on inconsistent filesystem state.
+- YD-ESP32-23 / ESP32-S3 N8R2 (board information: [rtek1000/YD-ESP32-23](https://github.com/rtek1000/YD-ESP32-23)).
+- LM75-compatible I²C temperature sensor module, address 0x48.
+- A directly connected FAT32 USB flash drive and USB-C OTG adapter.
+- Arduino IDE, Arduino-ESP32 3.2.0, EspUsbHost 2.7.0.
+- Built-in Arduino `Wire.h` for the I²C sensor; no additional sensor library.
 
-## Hardware validation
+Use the board settings in the [main README](../../README.md) and follow the project's [USB hardware guide](../../docs/hardware.md).
 
-Actual board logs confirm the file operations, serial console, CSV logging and automatic/manual remount. A 295-byte CSV containing 23 samples was retained after a board reset and both types of remount. One boot included three mounts, two attach events and one detach event, with no mount losses, mismatches or faults. In a separate session the mount remained stable for about 24 minutes.
+## Wiring
 
-See the [complete validation report and reproducible test procedure](docs/validation_report.md) for actual logs and test scope. The release preserves the tested logic; only documentation has been revised. Independent PC readback after eject has not been reported.
+![LM75 and USB flash drive wiring](wiring.svg)
 
-**Back up your USB drive.** `rm` deletes files and `write` truncates them. Use a spare FAT32 drive. Never disconnect during a write.
-
-## Hardware
-
-[YD-ESP32-23 board photographs, layout and schematics](https://github.com/rtek1000/YD-ESP32-23).
-
-![Direct connection diagram](docs/images/connection_diagram.svg)
-
-
-- YD-ESP32-23 (YD-ESP32-S3) N8R2 board with separate `COM` and native `USB` connectors.
-- PC to `COM` for flashing / Serial Monitor.
-- USB flash drive directly to the native `USB` OTG port via a suitable adapter.
-- On the documented board circuit, the USB-OTG 0 Ω link bypasses D2 and supplies VBUS to the native USB port. See the [board-specific procedure and cautions](docs/hardware.md). Adequate, correctly wired USB host VBUS power is required. **Do not bridge an undocumented `USB-OTG` solder jumper based only on this project**: board revisions vary and power sources may backfeed. Verify the schematic and measure the circuit first.
-
-## Software
-
-- Arduino IDE
-- Espressif **arduino-esp32 3.2.0**
-- **EspUsbHost 2.7.0** by TANAKA Masayuki: https://github.com/tanakamasayuki/EspUsbHost
-
-The [upstream compatibility report](https://github.com/tanakamasayuki/EspUsbHost/blob/main/docs/COMPATIBILITY.2.7.0.md) reports a successful build of its own storage example on core 3.2.0. This is not a build test of this project. The documented MSC filesystem wrapper is `EspUsbHostMscFS`, compatible with Arduino `fs::FS`.
-
-### Arduino IDE settings (N8R2)
-
-| Setting | Value |
+| LM75 module | ESP32-S3 |
 |---|---|
-| Board | ESP32S3 Dev Module |
-| Port | COM port for the USB-UART bridge (e.g. COM10) |
-| USB CDC On Boot | Disabled |
-| CPU Frequency | 240MHz (WiFi) |
-| Core Debug Level | None (Info/Verbose for diagnostics) |
-| USB DFU On Boot | Disabled |
-| Erase All Flash Before Sketch Upload | Disabled |
-| Events Run On | Core 1 |
-| Flash Mode | QIO 80MHz (use supported mode for your board) |
-| Flash Size | 8MB (64Mb) |
-| JTAG Adapter | Disabled |
-| Arduino Runs On | Core 1 |
-| USB Firmware MSC On Boot | Disabled |
-| Partition Scheme | 8M with spiffs, if offered (3MB APP/1.5MB SPIFFS); otherwise compatible scheme fitting within 8MB |
-| PSRAM | QSPI PSRAM (R2; optional for this sketch) |
-| Upload Mode | UART0 / Hardware CDC |
-| Upload Speed | 921600 (460800/115200 if unstable) |
-| USB Mode | USB-OTG (TinyUSB), if available |
-| Zigbee Mode | Disabled |
-| Monitor | 115200 baud, Newline (recommended) or Both NL & CR |
+| VCC | 3V3 |
+| GND | GND |
+| SDA | GPIO8 |
+| SCL | GPIO9 |
+| OS / INT | Not connected |
 
-Use COM, not native USB, for uploading and Serial Monitor. Do not initialize a USB device-mode stack on the native port while running USB Host. The internal flash partition scheme does not affect USB-drive capacity. These are recommended settings, not a readback of the tested board configuration. See the [Arduino ESP32 Tools menu](https://docs.espressif.com/projects/arduino-esp32/en/latest/guides/tools_menu.html).
+Connect with power off. If address pins A0/A1/A2 are exposed, set all three low for 0x48. The module must support 3.3 V operation. If the module has no I²C pull-up resistors, add approximately 4.7 kΩ from SDA and SCL to 3V3 separately; do not pull up these signals to 5 V. Use the same single-power-source USB arrangement as the main project.
 
-## Quick start
+I²C runs at 100 kHz. `LM75_ADDRESS` defaults to 0x48; use scan to check the address. `LM75_BITS = 9` is the default (0.5 °C resolution). For a verified 11-bit NXP LM75A, change it to 11 (0.125 °C resolution). Resolution is not a guarantee of absolute accuracy. See [TI LM75 datasheet](https://www.ti.com/lit/ds/symlink/lm75b.pdf) and [NXP LM75A datasheet](https://www.nxp.com/docs/en/data-sheet/LM75A.pdf).
 
-1. Back up and format a test USB flash drive as FAT32.
-2. Open `src/USB_File_Manager/USB_File_Manager.ino` in Arduino IDE.
-3. Select the ESP32-S3 board, install the listed core and library, and upload via `COM`.
-4. Open Serial Monitor at **115200 baud**, with **Newline** line ending.
-5. Insert the USB drive in the native USB OTG connector.
-6. Wait for `USB_MOUNT_OK`, then try (one command per line):
+## Getting started
 
-```text
-ping
-status
-diag
-ls /
-mkdir /TEST
-write /TEST/hello.txt Hello ESP32
-cat /TEST/hello.txt
-append /TEST/hello.txt Another line
-start
-stop
-cat /measurements.csv
-eject
+1. Open [LM75_USB_Logger.ino](LM75_USB_Logger.ino) in Arduino IDE and upload through COM. Use the native USB port for the drive.
+2. Open Serial Monitor at 115200 baud with Newline. Enter each command separately.
+3. Enter `scan` and `temp` to verify the I²C connection and the measured temperature.
+4. Insert the USB drive and wait for `USB_MOUNT_OK`.
+5. Enter `start`, wait 10–15 seconds, then enter `stop`.
+6. Enter `cat /temperature.csv`, `size /temperature.csv` and `status`.
+7. Enter `eject` and wait for `USB_EJECTED` before switching power off.
+8. Power on again, wait for `USB_MOUNT_OK`, enter `start`, wait, then enter `stop`.
+9. Read the file with `cat /temperature.csv`; verify the previous rows and continuous numbering. Finally eject and check the file on a PC.
+
+## Commands
+
+| Command | Action |
+|---|---|
+| `scan` | Scan I²C addresses 0x48–0x4F |
+| `temp` | Read a single temperature without saving |
+| `start` | Create or validate CSV, restore last sample number and start logging |
+| `stop` | Stop recording |
+| `status` / `diag` | Logger and mount status / diagnostics |
+| `cat /temperature.csv` | Read CSV through Serial Monitor |
+| `size /temperature.csv` | Get file size |
+| `eject` | Stop logging and request unmount |
+| `mount` | Request remount |
+
+All standard [file manager commands](../../docs/api.md) also remain available. Mutating file commands are rejected while recording; stop the logger first.
+
+## CSV format and persistence
+
+```csv
+sample,uptime_ms,temperature_c
+1,93290,28.000
+2,94290,28.000
 ```
 
-The expected ping response is `PONG`. A received non-empty command is echoed with `> `. Select a line ending: CR, LF or CRLF are accepted. Without a terminator, the pending command is discarded after 3 s of inactivity, without execution. If ping does not reply, see [serial troubleshooting](docs/troubleshooting.md).
+- `sample`: sequential number recovered from existing CSV at each start.
+- `uptime_ms`: ESP32 uptime; resets at board restart and is not wall-clock time.
+- `temperature_c`: measured temperature in degrees Celsius.
 
-Wait several seconds between `start` and `stop`. The console commands are entered individually. `eject` requests filesystem unmounting. Wait for `USB_EJECTED` before unplugging. After the host detects removal, automatic mounting is re-enabled for the next drive. Alternatively send `mount` to re-enable mounting without unplugging. A mount fault still requires investigation/reset. See [hot-plug test](docs/hotplug.md).
+The logger writes about once per second, flushes and closes the file after each row. A new header is written only when the file is created. Existing files are checked for a valid header and complete, sequential rows before logging resumes. A sensor or write error stops the logger. An invalid CSV is not overwritten; back up and inspect it before trying again. Checking a large file at start may take time. After a reboot, USB reconnection or mount loss, logging must be restarted explicitly. Do not remove power or unplug the drive during a write; flushing does not guarantee storage durability under unexpected power loss.
 
-## Limitations
+## Validation and JSON
 
-- Commands are limited to 255 bytes; paths containing spaces are not supported. Overlong commands are rejected.
-- `cat` streams raw bytes and is intended for text, not binary files.
-- `write` overwrites; no interactive confirmation.
-- Logging targets 1 Hz with a synthetic counter, not a sensor; slow file operations or long console commands may delay samples. The counter resets on reboot.
-- The sketch does not include a real-time clock; timestamps are milliseconds since boot.
-- File system handling depends on the installed library and FAT32 support.
-- Validation covers one board, adapter and FAT32 drive. NTFS, exFAT, multiple drives, unexpected removal during writing and other board revisions are outside the verified compatibility scope.
-- TXT, CSV, LOG, JSON and other text extensions can store text; the sketch does not parse these formats. Binary files can be listed, renamed, deleted or streamed as raw bytes, but the console is not a binary transfer protocol.
+The hardware test began with a CSV containing 20 existing samples. Three new sessions appended 17, 6 and 10 samples: 20 → 37 → 43 → 53. The second session followed physical removal and remount without reboot; the last followed a board restart (uptime and mount counters reset). The final start recovered 43 and the next saved sample was 44. The final CSV was 875 bytes with one header and 53 consecutive samples, and was opened on a PC.
 
-## Examples
+[CSV measurements](results/temperature.csv) · [Hardware log excerpts](results/serial_log.txt) · [Full validation report](../../docs/validation_report.md)
 
-- [LM75 USB Temperature Logger](examples/LM75_USB_Logger/README.md) —
-  Real temperature measurements, CSV logging and recording
-  continuation after a power cycle.
+![Temperature measurements](results/temperature_plot.svg)
 
-## License
-
-Original project code and documentation: MIT, see [LICENSE](LICENSE). [Russian translation](LICENSE_RU.md) is provided for reference. `EspUsbHost` is an external dependency and is not vendored here.
+In Serial enter mode json, scan, temp, start, stop, cat /temperature.csv. SAMPLE_SAVED includes numeric sample, uptime_ms and temperature_c. A new successful start result contains value = last saved sample number. Send mode text to switch back.
