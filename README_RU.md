@@ -2,7 +2,7 @@
 
 **Версия `v1.0.0` — испытана на YD-ESP32-23 / ESP32-S3 N8R2** — файловый менеджер USB-флешки через Serial Monitor и CSV-регистратор с частотой 1 отсчёт/с для ESP32-S3.
 
-[English](README.md) · [Команды](docs/commands_RU.md) · [Подключение](docs/hardware_RU.md) · [Переподключение](docs/hotplug_RU.md) · [Диагностика](docs/mount_diagnostics_RU.md) · [Устранение неполадок](docs/troubleshooting_RU.md) · [Отчёт и план испытаний](docs/validation_report_RU.md)
+[English](README.md) · [Команды](docs/commands_RU.md) · [Подключение](docs/hardware_RU.md) · [Переподключение](docs/hotplug_RU.md) · [Диагностика](docs/mount_diagnostics_RU.md) · [Устранение неполадок](docs/troubleshooting_RU.md) · [Отчёт и план испытаний](docs/validation_report_RU.md) · [Интерфейс команд и интеграция](docs/command_interface_RU.md)
 
 ## Возможности
 
