@@ -2,7 +2,7 @@
 
 **Release `v1.0.0` — tested on YD-ESP32-23 / ESP32-S3 N8R2** — a serial-console USB Mass Storage file manager and 1 Hz CSV logger for ESP32-S3.
 
-[Русский](README_RU.md) · [Commands](docs/commands.md) · [Hardware](docs/hardware.md) · [Hot-plug](docs/hotplug.md) · [Diagnostics](docs/mount_diagnostics.md) · [Troubleshooting](docs/troubleshooting.md) · [Validation and test procedure](docs/validation_report.md)
+[Русский](README_RU.md) · [Commands](docs/commands.md) · [Hardware](docs/hardware.md) · [Hot-plug](docs/hotplug.md) · [Diagnostics](docs/mount_diagnostics.md) · [Troubleshooting](docs/troubleshooting.md) · [Validation and test procedure](docs/validation_report.md) · [Command interface and integration](docs/command_interface.md)
 
 ## Features
 
