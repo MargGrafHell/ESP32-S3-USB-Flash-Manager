@@ -1,8 +1,8 @@
 # LM75 USB temperature logger
 
-[Русский](README_RU.md) · [Project README](../../README.md)
+[Русский](README_RU.md) · [All examples](../README.md) · [Project README](../../README.md)
 
-Standalone Arduino v1.1.0 example with direct API and JSON. Validated on the test ESP32-S3 board. Logs LM75 readings into the same CSV and resumes sample numbering after restart.
+An optional standalone Arduino v1.1.0 application example of the USB Flash Manager subsystem. It demonstrates real sensor data acquisition, command-controlled CSV recording, direct API and JSON, and recovery of sample numbering in the same file after restart. Validated on the test ESP32-S3 board. The LM75 sensor is not required by the main file manager; sensor-specific functionality belongs to this example.
 
 ## Target hardware and software
 
